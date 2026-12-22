@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football Finance Dashboard | Mirzal Tanrıkulu</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f3f5f4;color:#122c31;font:15px Arial,sans-serif;font-variant-numeric:tabular-nums}main,header{max-width:1170px;margin:auto;padding:22px 4%}header,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #d4dfdc}header b{letter-spacing:2px;font-size:13px}i{color:#008268}a{color:#087666}h1{font-size:clamp(29px,4vw,44px);letter-spacing:-1.7px;margin:12px 0}p,small,footer{color:#536970;line-height:1.6}button,select{font:inherit;color:inherit;background:white;border:1px solid #cddad8;border-radius:9px;padding:10px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#07826b}.hero{background:linear-gradient(115deg,#0c2532,#075a50);color:white;display:grid;grid-template-columns:repeat(3,1fr);border-radius:18px;padding:29px;margin:20px 0;gap:20px}.hero strong{display:block;font-size:clamp(24px,3vw,36px);margin:10px 0;color:#cefa87}.hero small{color:#d2eae5}.grid{display:grid;grid-template-columns:1.8fr 1fr;gap:18px}article{background:white;border:1px solid #dee6e4;border-radius:16px;padding:23px;min-width:0}h2{font-size:20px;margin:0;letter-spacing:-.5px}.row{margin:19px 0;font-size:14px}.row span{flex:0 0 145px}.row b{text-align:right;min-width:65px}.track{flex:1;background:#edf3f1;border-radius:5px;overflow:hidden}.bar{height:13px;background:#0a8876;border-radius:4px}.neg{background:#c95841}aside select{width:100%;margin:6px 0 12px}aside{margin:20px 0}section{background:#eff7f4;border-radius:12px;padding:16px;line-height:1.55}section strong{display:block;font-size:28px;margin-bottom:4px}footer{margin:24px 0;font-size:13px}.line{flex-wrap:wrap}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.hero{padding:18px;gap:10px}.hero strong{font-size:22px}.hero small,.hero{font-size:12px}article{padding:16px}.row{gap:6px;font-size:12px}.row span{flex-basis:114px}.row b{min-width:53px}header{font-size:12px}}
+</style>
+<header><b><i>◩</i> MT / FOOTBALL FINANCE</b><button id="download">↓ Export CSV</button></header>
+<main><div class="line"><h1>Football Finance Dashboard</h1><select id="league" aria-label="Filter ranking by league"><option value="">All leagues</option></select></div>
+<p>2024/25 vs 2023/24 · Europe's 10 highest-revenue clubs in 2024/25 · Player trading excluded</p>
+<div class="hero" id="stats" aria-live="polite"></div>
+<div class="grid"><article><div class="line"><h2>Club ranking</h2><select id="metric" aria-label="Ranking metric"><option value="2">2024/25 revenue</option><option value="3">2023/24 revenue</option><option value="4">Annual growth</option></select></div>
+<p id="unit"></p><div id="chart"></div></article>
+<article><h2>Head to head</h2><p>Compare any two of the ten clubs.</p><aside><label>Club A<select id="a"></select></label><label>Club B<select id="b"></select></label></aside><section id="gap" aria-live="polite"></section><div id="detail"></div></article></div>
+<footer>Source · <a href="https://www.actusnews.com/fr/telechargement/ol-groupe/2026/10/29/101079-ol_groupe_deu_2526_eng.pdf#page=39">Deloitte Football Money League, January 2026, reproduced by OL Groupe</a>. Static figures in millions of euros. The league filter applies to the summary, ranking and CSV. Growth uses the same clubs in both seasons. Bars show absolute magnitude, with declines in orange.<br>Mirzal Tanrıkulu · <a href="https://github.com/mrohat">GitHub</a></footer></main>
+<script>
+const $=id=>document.getElementById(id), E='Premier League', S='La Liga'
+const clubs=[
+['Real Madrid',S,1161,1045.5],['FC Barcelona',S,974.8,760.3],['Bayern Munich','Bundesliga',860.6,765.4],['PSG','Ligue 1',837,805.9],['Liverpool',E,836.1,714.7],['Manchester City',E,829.3,837.8],['Arsenal',E,821.7,716.5],['Manchester United',E,793.1,770.6],['Tottenham Hotspur',E,672.6,615],['Chelsea',E,584.1,545.5]
+].map(r=>[...r,100*(r[2]/r[3]-1)])
+const money=n=>'€'+n.toFixed(1)+'m',pct=n=>(n>0?'+':'')+n.toFixed(1)+'%'
+for(const l of new Set(clubs.map(r=>r[1]))) $('league').add(new Option(l,l))
+for(const id of ['a','b']) clubs.forEach((r,i)=>$(id).add(new Option(r[0],i)))
+$('b').value=1
+function rows(){
+ const k=+$('metric').value
+ return clubs.filter(r=>!$('league').value||r[1]===$('league').value).sort((a,b)=>b[k]-a[k])
+}
+function render(){
+ const list=rows(),k=+$('metric').value,sum=i=>list.reduce((n,r)=>n+r[i],0),best=list.reduce((a,b)=>a[4]>b[4]?a:b)
+ $('stats').innerHTML=[['Total revenue',money(sum(2)),list.length+' selected · 2024/25'],['Annual growth',pct(100*(sum(2)/sum(3)-1)),money(sum(3))+' in 2023/24'],['Top growth',pct(best[4]),best[0]]].map(([l,v,s])=>'<div>'+l+'<strong>'+v+'</strong><small>'+s+'</small></div>').join('')
+ $('unit').textContent=k===4?'Year-on-year change (%)':'Revenue (€ million)'
+ const max=Math.max(...list.map(r=>Math.abs(r[k])))
+ $('chart').innerHTML=list.map(r=>'<div class="row"><span>'+r[0]+'</span><div class="track"><div class="bar '+(r[k]<0?'neg':'')+'" style="width:'+Math.abs(r[k])*100/max+'%"></div></div><b>'+(k===4?pct(r[k]):r[k].toFixed(1))+'</b></div>').join('')
+}
+function compare(){
+ for(const id of ['a','b']) for(const o of $(id).options)o.disabled=o.value===$(id==='a'?'b':'a').value
+ const a=clubs[$('a').value],b=clubs[$('b').value]
+ $('gap').innerHTML='<strong>'+money(Math.abs(a[2]-b[2]))+'</strong>'+(a[2]>b[2]?a:b)[0]+' earned more in 2024/25.'
+ $('detail').innerHTML=[['Season','Club A','Club B'],['2024/25',money(a[2]),money(b[2])],['2023/24',money(a[3]),money(b[3])],['Growth',pct(a[4]),pct(b[4])]].map(r=>'<div class="line" style="margin-top:18px"><small>'+r[0]+'</small><b>'+r[1]+'</b><b>'+r[2]+'</b></div>').join('')
+}
+$('league').onchange=$('metric').onchange=render
+$('a').onchange=$('b').onchange=compare
+$('download').onclick=()=>{
+ const link=document.createElement('a')
+ link.href='data:text/csv;charset=utf-8,'+encodeURIComponent('Club,League,2024-25 EUR millions,2023-24 EUR millions,Growth percent\n'+rows().map(r=>[...r.slice(0,4),r[4].toFixed(2)].join(',')).join('\n'))
+ link.download='football-finance.csv';link.click()
+}
+render();compare()
+</script></html>
