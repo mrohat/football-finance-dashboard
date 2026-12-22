@@ -3,15 +3,25 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#f3f5f4;color:#122c31;font:15px Arial,sans-serif;font-variant-numeric:tabular-nums}main,header{max-width:1170px;margin:auto;padding:22px 4%}header,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #d4dfdc}header b{letter-spacing:2px;font-size:13px}i{color:#008268}a{color:#087666}h1{font-size:clamp(29px,4vw,44px);letter-spacing:-1.7px;margin:12px 0}p,small,footer{color:#536970;line-height:1.6}button,select{font:inherit;color:inherit;background:white;border:1px solid #cddad8;border-radius:9px;padding:10px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#07826b}.hero{background:linear-gradient(115deg,#0c2532,#075a50);color:white;display:grid;grid-template-columns:repeat(3,1fr);border-radius:18px;padding:29px;margin:20px 0;gap:20px}.hero strong{display:block;font-size:clamp(24px,3vw,36px);margin:10px 0;color:#cefa87}.hero small{color:#d2eae5}.grid{display:grid;grid-template-columns:1.8fr 1fr;gap:18px}article{background:white;border:1px solid #dee6e4;border-radius:16px;padding:23px;min-width:0}h2{font-size:20px;margin:0;letter-spacing:-.5px}.row{margin:19px 0;font-size:14px}.row span{flex:0 0 145px}.row b{text-align:right;min-width:65px}.track{flex:1;background:#edf3f1;border-radius:5px;overflow:hidden}.bar{height:13px;background:#0a8876;border-radius:4px}.neg{background:#c95841}aside select{width:100%;margin:6px 0 12px}aside{margin:20px 0}section{background:#eff7f4;border-radius:12px;padding:16px;line-height:1.55}section strong{display:block;font-size:28px;margin-bottom:4px}footer{margin:24px 0;font-size:13px}.line{flex-wrap:wrap}
 @media(max-width:830px){.grid{grid-template-columns:1fr}.hero{padding:18px;gap:10px}.hero strong{font-size:22px}.hero small,.hero{font-size:12px}article{padding:16px}.row{gap:6px;font-size:12px}.row span{flex-basis:114px}.row b{min-width:53px}header{font-size:12px}}
-</style>
+nav{display:flex;gap:8px;margin-bottom:18px}nav button[aria-pressed=true]{background:#0a514b;color:white}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}td,th{padding:16px 10px;border-bottom:1px solid #dee6e4}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:#49625e}#kap .row b{min-width:88px}.loss{color:#ae402b}#kap .hero{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}</style>
 <header><b><i>◩</i> MT / FOOTBALL FINANCE</b><button id="download">↓ Export CSV</button></header>
-<main><div class="line"><h1>Football Finance Dashboard</h1><select id="league" aria-label="Filter ranking by league"><option value="">All leagues</option></select></div>
+<main><nav><button id="euBtn" aria-pressed="true">Europe · Top 10</button><button id="trBtn" aria-pressed="false">Türkiye · KAP</button></nav>
+<div id="kap" hidden>
+<h1>Türkiye’s Big Four</h1>
+<p>1 June 2025 – 31 May 2026 · Consolidated accounts of the listed football companies · TRY millions</p>
+<div class="hero" id="summary"></div>
+<article><div class="line"><h2>Club comparison</h2><select id="field" aria-label="Financial measure"><option value="2">Revenue</option><option value="3">Net profit / loss</option><option value="4">Assets</option><option value="5">Total liabilities</option><option value="6">Equity</option><option value="8">Net margin</option></select></div>
+<div id="bars" aria-live="polite"></div><small>Bars show magnitude. Orange indicates a negative value.</small></article>
+<article style="margin-top:18px"><h2>Financial statements</h2><p>Choose a club name to open its KAP filing summary. Export CSV for exact TRY amounts.</p>
+<div style="overflow:auto"><table><thead><tr><th>Company</th><th>Revenue</th><th>Net result</th><th>Margin</th><th>Assets</th><th>Liabilities</th><th>Equity</th></tr></thead><tbody id="figures"></tbody></table></div></article>
+<footer>Source · KAP annual column 2025/12 (special fiscal year ended May 2026). Static snapshot, as reported under inflation accounting. No additional inflation or currency conversion applied. Balance sheet values are at year-end. Total liabilities include non-financial obligations. Net margin = consolidated net result ÷ revenue. These companies have different reporting scopes from Deloitte’s European ranking.</footer></div>
+<div id="europe"><div class="line"><h1>Football Finance Dashboard</h1><select id="league" aria-label="Filter ranking by league"><option value="">All leagues</option></select></div>
 <p>2024/25 vs 2023/24 · Europe's 10 highest-revenue clubs in 2024/25 · Player trading excluded</p>
 <div class="hero" id="stats" aria-live="polite"></div>
 <div class="grid"><article><div class="line"><h2>Club ranking</h2><select id="metric" aria-label="Ranking metric"><option value="2">2024/25 revenue</option><option value="3">2023/24 revenue</option><option value="4">Annual growth</option></select></div>
 <p id="unit"></p><div id="chart"></div></article>
 <article><h2>Head to head</h2><p>Compare any two of the ten clubs.</p><aside><label>Club A<select id="a"></select></label><label>Club B<select id="b"></select></label></aside><section id="gap" aria-live="polite"></section><div id="detail"></div></article></div>
-<footer>Source · <a href="https://www.actusnews.com/fr/telechargement/ol-groupe/2026/10/29/101079-ol_groupe_deu_2526_eng.pdf#page=39">Deloitte Football Money League, January 2026, reproduced by OL Groupe</a>. Static figures in millions of euros. The league filter applies to the summary, ranking and CSV. Growth uses the same clubs in both seasons. Bars show absolute magnitude, with declines in orange.<br>Mirzal Tanrıkulu · <a href="https://github.com/mrohat">GitHub</a></footer></main>
+<footer>Source · <a href="https://www.actusnews.com/fr/telechargement/ol-groupe/2026/10/29/101079-ol_groupe_deu_2526_eng.pdf#page=39">Deloitte Football Money League, January 2026, reproduced by OL Groupe</a>. Static figures in millions of euros. The league filter applies to the summary, ranking and CSV. Growth uses the same clubs in both seasons. Bars show absolute magnitude, with declines in orange.<br>Mirzal Tanrıkulu · <a href="https://github.com/mrohat">GitHub</a></footer></div></main>
 <script>
 const $=id=>document.getElementById(id), E='Premier League', S='La Liga'
 const clubs=[
@@ -46,4 +56,37 @@ $('download').onclick=()=>{
  link.download='football-finance.csv';link.click()
 }
 render();compare()
+const turkish=[["Galatasaray","GSRAY",20672682631,608649953,43763195190,26723915306,17039279884,"https://kap.org.tr/tr/sirket-finansal-bilgileri/958-galatasaray-sportif-sinai-ve-ticari-yatirimlar-a-s"],["Fenerbahçe","FENER",13570143482,-4152879016,30916931806,23921375900,6995555906,"https://www.kap.org.tr/tr/sirket-finansal-bilgileri/1383-fenerbahce-futbol-a-s"],["Beşiktaş","BJKAS",7029785004,-1332110609,26632338650,23004507121,3627831529,"https://www.kap.org.tr/tr/sirket-finansal-bilgileri/881-besiktas-futbol-yatirimlari-sanayi-ve-ticaret-a-s"],["Trabzonspor","TSPOR",3957251802,-1983231658,23572974484,11416430137,12156544347,"https://www.kap.org.tr/tr/sirket-finansal-bilgileri/1400-trabzonspor-sportif-yatirim-ve-futbol-isletmeciligi-ticaret-a-s"]]
+turkish.forEach(r=>r.push(100*r[3]/r[2]))
+const trSum=k=>turkish.reduce((s,r)=>s+r[k],0)
+const millions=v=>(v/1e6).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
+$('summary').innerHTML=[[2,'Combined revenue'],[3,'Net result'],[5,'Total liabilities']].map(([k,l])=>'<div>'+l+'<strong>'+millions(trSum(k))+'</strong><small>TRY million</small></div>').join('')
+function rankTR(){
+ const k=+$('field').value,sorted=[...turkish].sort((a,b)=>b[k]-a[k])
+ const max=Math.max(...sorted.map(r=>Math.abs(r[k])))
+ const fmt=(r,i)=>i===8?pct(r[i]):millions(r[i])
+ $('bars').innerHTML=sorted.map(r=>'<div class="row"><span>'+r[0]+'</span><div class="track"><div class="bar '+(r[k]<0?'neg':'')+'" style="width:'+100*Math.abs(r[k])/max+'%"></div></div><b>'+fmt(r,k)+'</b></div>').join('')
+ $('figures').innerHTML=sorted.map(r=>'<tr><td><a href="'+r[7]+'">'+r[0]+' ↗</a><br><small>'+r[1]+'</small></td>'+[2,3,8,4,5,6].map(i=>'<td class="'+(r[i]<0?'loss':'')+'">'+fmt(r,i)+'</td>').join('')+'</tr>').join('')
+}
+$('field').onchange=rankTR
+$('field').value=2
+rankTR()
+const euroExport=$('download').onclick
+function switchView(tr){
+ $('kap').hidden=!tr
+ $('europe').hidden=tr
+ $('trBtn').setAttribute('aria-pressed',String(tr))
+ $('euBtn').setAttribute('aria-pressed',String(!tr))
+ $('download').onclick=tr?()=>{
+ const link=document.createElement('a')
+ const lines=turkish.map(r=>[...r.slice(0,7),r[8].toFixed(3),r[7]].join(','))
+ link.href='data:text/csv;charset=utf-8,%EF%BB%BF'+encodeURIComponent(['Company,Ticker,Revenue TRY,Net result TRY,Assets TRY,Liabilities TRY,Equity TRY,Margin percent,KAP URL',...lines].join(String.fromCharCode(10)))
+ link.download='kap-2025-26.csv';link.click()
+ }:euroExport
+}
+$('trBtn').onclick=()=>{location.hash='#kap'}
+$('euBtn').onclick=()=>{location.hash='#europe'}
+window.onhashchange=()=>switchView(location.hash==='#kap')
+window.onhashchange()
 </script></html>
+
