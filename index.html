@@ -14,6 +14,12 @@ nav{display:flex;gap:8px;margin-bottom:18px}nav button[aria-pressed=true]{backgr
 <div id="bars" aria-live="polite"></div><small>Bars show magnitude. Orange indicates a negative value.</small></article>
 <article style="margin-top:18px"><h2>Financial statements</h2><p>Choose a club name to open its KAP filing summary. Export CSV for exact TRY amounts.</p>
 <div style="overflow:auto"><table><thead><tr><th>Company</th><th>Revenue</th><th>Net result</th><th>Margin</th><th>Assets</th><th>Liabilities</th><th>Equity</th></tr></thead><tbody id="figures"></tbody></table></div></article>
+<article style="margin-top:18px" id="mix">
+<div class="line"><h2>Revenue mix · 2025/26</h2><select id="basis" aria-label="Revenue mix units"><option>Share of net revenue</option><option>TRY millions</option></select></div>
+<p>Largest reported stream per company · share of net revenue</p><div id="leaders"></div>
+<div style="overflow:auto"><table id="streams"></table></div>
+<p><small>Retail includes licensed merchandise. Matchday covers reported stadium, ticket and hospitality lines. Sponsorship includes advertising and, for Galatasaray and Fenerbahçe, bundled naming rights. Separately disclosed rights and royalties appear below them.<br>Fenerbahçe groups participation and performance income, so its UEFA amount is unavailable. A dash means no separate disclosure. Returns and discounts reduce revenue for Beşiktaş and Trabzonspor. Positive shares can therefore exceed 100% in total. Figures are rounded only for display.</small></p>
+<div class="line"><button id="mixCSV">↓ Revenue mix CSV</button><small id="reports"></small></div></article>
 <footer>Source · KAP annual column 2025/12 (special fiscal year ended May 2026). Static snapshot, as reported under inflation accounting. No additional inflation or currency conversion applied. Balance sheet values are at year-end. Total liabilities include non-financial obligations. Net margin = consolidated net result ÷ revenue. These companies have different reporting scopes from Deloitte’s European ranking.</footer></div>
 <div id="europe"><div class="line"><h1>Football Finance Dashboard</h1><select id="league" aria-label="Filter ranking by league"><option value="">All leagues</option></select></div>
 <p>2024/25 vs 2023/24 · Europe's 10 highest-revenue clubs in 2024/25 · Player trading excluded</p>
@@ -58,10 +64,45 @@ $('download').onclick=()=>{
 render();compare()
 const turkish=[["Galatasaray","GSRAY",20672682631,608649953,43763195190,26723915306,17039279884,"https://kap.org.tr/tr/sirket-finansal-bilgileri/958-galatasaray-sportif-sinai-ve-ticari-yatirimlar-a-s"],["Fenerbahçe","FENER",13570143482,-4152879016,30916931806,23921375900,6995555906,"https://www.kap.org.tr/tr/sirket-finansal-bilgileri/1383-fenerbahce-futbol-a-s"],["Beşiktaş","BJKAS",7029785004,-1332110609,26632338650,23004507121,3627831529,"https://www.kap.org.tr/tr/sirket-finansal-bilgileri/881-besiktas-futbol-yatirimlari-sanayi-ve-ticaret-a-s"],["Trabzonspor","TSPOR",3957251802,-1983231658,23572974484,11416430137,12156544347,"https://www.kap.org.tr/tr/sirket-finansal-bilgileri/1400-trabzonspor-sportif-yatirim-ve-futbol-isletmeciligi-ticaret-a-s"]]
 turkish.forEach(r=>r.push(100*r[3]/r[2]))
+const reports=["https://galatasaray.blob.core.windows.net/files/2026-sportif/GS%20Sportif%2031.05.2026_konsolide%20rapor%20%28imzal%C4%B1%29.pdf#page=58","https://financialfilings.com/filings/fenerbahce-futbol-as/annual-report/2026/61969548/","https://images.bjk.com.tr/media/uploads/bjk_as_finansal_tablolar_16_12_26.pdf#page=11","https://financialfilings.com/filings/trabzonspor-sportif-yatrm-ve-futvol-isletmeciligi-ticaret-as/annual-report/2026/61973539/"]
+const streams=[
+ ['Retail',6234590764,4287226562,2166125738,1161211163],
+ ['Matchday',5155615341,3227479277,2247159907,650591312],
+ ['Sponsorship & ads',4772020753,3684316228,900408561,1393552317],
+ ['Separate rights & royalties',null,null,857004037,144719196+11038399],
+ ['Broadcasting',757275021,688171896,561011389,621972205],
+ ['UEFA',3112449169,null,126641225,41049438],
+ ['Participation & performance',null,1317912591,null,null],
+ ['Player-related income',583796283,313583387+1720480,102479147,null],
+ ['Other',56935300,49733061,297276661,69802680],
+ ['Returns & discounts',null,null,-175267931-53053730,-45950464-90734444]
+]
+const totals=['Net revenue',...turkish.map(r=>r[2])]
+$('reports').innerHTML='Annual reports · '+reports.map((url,i)=>'<a href="'+url+'">'+turkish[i][1]+'</a>').join(' · ')
+$('leaders').innerHTML=turkish.map(([name,code,total],i)=>{
+ const row=streams.reduce((a,b)=>a[i+1]>b[i+1]?a:b)
+ const share=100*row[i+1]/total
+ return '<div class="row"><span>'+name+'<br><small>'+row[0]+'</small></span><div class="track"><div class="bar" style="width:'+share+'%"></div></div><b>'+share.toFixed(1)+'%</b></div>'
+}).join('')
+function showMix(){
+ const amounts=$('basis').selectedIndex===1
+ $('streams').innerHTML='<thead><tr><th>'+(amounts?'TRY m':'Share')+'</th>'+turkish.map(r=>'<th>'+r[0]+'</th>').join('')+'</tr></thead><tbody>'+[...streams,totals].map(([label,...nums])=>'<tr><th>'+label+'</th>'+nums.map((v,i)=>'<td class="'+(v<0?'loss':'')+'">'+(v===null?'—':amounts?millions(v):(100*v/totals[i+1]).toFixed(1)+'%')+'</td>').join('')+'</tr>').join('')+'</tbody>'
+}
+$('basis').onchange=showMix
+$('mixCSV').onclick=()=>{
+ const rows=[['Company','FY end','Stream','TRY','Share percent','Report']]
+ turkish.forEach(([name,code,total],i)=>[...streams,totals].forEach(row=>{
+ const v=row[i+1]
+ rows.push([name,'2026-05-31',row[0],v,v===null?'':(100*v/total).toFixed(4),reports[i]])
+ }))
+ const link=document.createElement('a')
+ link.href='data:text/csv;charset=utf-8,%EF%BB%BF'+encodeURIComponent(rows.map(r=>r.join(',')).join(String.fromCharCode(10)))
+ link.download='revenue-mix-2025-26.csv';link.click()
+}
 const trSum=k=>turkish.reduce((s,r)=>s+r[k],0)
 const millions=v=>(v/1e6).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
 $('summary').innerHTML=[[2,'Combined revenue'],[3,'Net result'],[5,'Total liabilities']].map(([k,l])=>'<div>'+l+'<strong>'+millions(trSum(k))+'</strong><small>TRY million</small></div>').join('')
-function rankTR(){
+showMix();function rankTR(){
  const k=+$('field').value,sorted=[...turkish].sort((a,b)=>b[k]-a[k])
  const max=Math.max(...sorted.map(r=>Math.abs(r[k])))
  const fmt=(r,i)=>i===8?pct(r[i]):millions(r[i])
